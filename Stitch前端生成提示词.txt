@@ -1,0 +1,17 @@
+Design a polished web app demo for an AI interpreting training assistant called Interpretree 口译成长树. It is a functional study dashboard, not a marketing landing page.
+
+Core features:
+- Source-language paraphrasing with Chinese-Chinese, Chinese-English, and English-English modes.
+- Chinese-English real-time interpreting, including Chinese to English and English to Chinese.
+- Recording, uploading practice materials, audio playback, word-by-word feedback, score after every recording, iterative improvement, and a homepage growth tree that grows with practice.
+- Personalized AI feedback, AI-generated practice questions, and live AI dialogue interpreting practice.
+
+Main layout:
+- Left navigation: 首页, 训练工作台, 逐词反馈, AI 对话, 能力画像.
+- Dashboard: growth tree visualization, weekly progress, latest score, today's AI recommendation, and quick entry tiles for 源语重述, 中英文转换, 上传材料, AI 实时对话.
+- Training workspace: source text/audio player, mode selector with 中中/中英/英英/中译英/英译中, waveform recorder, timer, record/pause/playback buttons, submit scoring button, right-side score panel, and AI feedback.
+- Word-level feedback area: original text, student transcript, reference answer, highlighted omissions/errors, suggested replacements, and Try Again button.
+- AI dialogue page: chat-like practice area where AI speaks one segment, student records interpretation, and right panel shows coverage, accuracy, naturalness, and fluency.
+
+Visual style:
+Clean, modern, study-focused, friendly, fresh green growth accent, blue AI analysis, orange warning tags, white/light gray background, compact but polished learning workspace. Use realistic Chinese and English UI labels. The page should feel like a real micro web app for interpreting students.

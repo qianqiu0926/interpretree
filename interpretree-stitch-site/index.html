@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interpretree 口译成长树</title>
+    <style>
+      :root {
+        --bg: #f6f8f6;
+        --panel: #ffffff;
+        --panel-soft: #f0f5f2;
+        --ink: #15201a;
+        --muted: #617067;
+        --line: #dbe5df;
+        --green: #207746;
+        --green-2: #6fd58a;
+        --green-soft: #e9f8ee;
+        --blue: #245fc9;
+        --blue-soft: #edf4ff;
+        --orange: #b06414;
+        --orange-soft: #fff4e4;
+        --red: #b5423b;
+        --shadow: 0 18px 40px rgba(32, 56, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background: var(--bg);
+        font-family: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+        letter-spacing: 0;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding: 22px 18px;
+        color: #f7fff9;
+        background: #10251a;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--green);
+        font-weight: 900;
+        font-size: 22px;
+      }
+
+      .brand strong,
+      .brand span {
+        display: block;
+      }
+
+      .brand span {
+        margin-top: 3px;
+        color: #b9c9bf;
+        font-size: 13px;
+      }
+
+      .nav {
+        display: grid;
+        gap: 6px;
+      }
+
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: #d7e8dc;
+        text-decoration: none;
+        font-weight: 750;
+      }
+
+      .nav a.active,
+      .nav a:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .sidebar-note {
+        margin-top: auto;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .sidebar-note span {
+        display: block;
+        color: #96e0a9;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .sidebar-note p {
+        margin: 8px 0 0;
+        color: #d7e8dc;
+        line-height: 1.55;
+        font-size: 14px;
+      }
+
+      main {
+        min-width: 0;
+        padding: 24px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .topbar h1 {
+        margin: 4px 0 0;
+        font-size: 30px;
+        line-height: 1.15;
+      }
+
+      .eyebrow {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .status-pill,
+      .mode-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 8px 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: #fff;
+        font-size: 13px;
+        font-weight: 850;
+      }
+
+      .status-pill.live {
+        color: var(--blue);
+        border-color: #c9d9ff;
+        background: var(--blue-soft);
+      }
+
+      .primary-button,
+      .secondary-button,
+      .soft-button,
+      .danger-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-weight: 900;
+      }
+
+      .primary-button {
+        color: white;
+        background: var(--green);
+      }
+
+      .secondary-button {
+        color: var(--blue);
+        border-color: #c9d9ff;
+        background: var(--blue-soft);
+      }
+
+      .soft-button {
+        color: var(--ink);
+        border-color: var(--line);
+        background: #fff;
+      }
+
+      .danger-button {
+        color: white;
+        background: var(--red);
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.56;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) 360px;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .summary-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 240px;
+        gap: 18px;
+        min-height: 230px;
+        padding: 22px;
+        overflow: hidden;
+      }
+
+      .summary-panel h2 {
+        margin: 8px 0 10px;
+        font-size: 28px;
+      }
+
+      .summary-panel p {
+        max-width: 720px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .quick-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .metric {
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fbfdfc;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 24px;
+      }
+
+      .tree-card {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 190px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #eaf8ef, #fbfdf7);
+      }
+
+      .tree {
+        position: relative;
+        width: 128px;
+        height: 158px;
+      }
+
+      .trunk {
+        position: absolute;
+        left: 56px;
+        bottom: 10px;
+        width: 20px;
+        height: 78px;
+        border-radius: 8px 8px 4px 4px;
+        background: #8b633f;
+      }
+
+      .leaf {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--green-2);
+      }
+
+      .leaf.one {
+        width: 76px;
+        height: 70px;
+        left: 8px;
+        top: 38px;
+      }
+
+      .leaf.two {
+        width: 86px;
+        height: 80px;
+        right: 4px;
+        top: 22px;
+        background: #39aa68;
+      }
+
+      .leaf.three {
+        width: 68px;
+        height: 62px;
+        left: 34px;
+        top: 0;
+        background: #8bd66f;
+      }
+
+      .recommend-panel {
+        padding: 18px;
+      }
+
+      .recommend-panel h2 {
+        margin: 5px 0 10px;
+        font-size: 21px;
+      }
+
+      .recommend-panel p {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+        gap: 16px;
+        align-items: start;
+      }
+
+      .practice-panel,
+      .coach-panel,
+      .feedback-panel {
+        padding: 18px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .section-title h2 {
+        margin: 4px 0 0;
+        font-size: 22px;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        padding: 5px;
+        border-radius: 10px;
+        background: var(--panel-soft);
+      }
+
+      .segment {
+        min-height: 38px;
+        border: 0;
+        border-radius: 8px;
+        color: var(--muted);
+        background: transparent;
+        font-weight: 850;
+        white-space: nowrap;
+      }
+
+      .segment.active {
+        color: var(--green);
+        background: #fff;
+        box-shadow: 0 6px 16px rgba(35, 71, 49, 0.08);
+      }
+
+      .source-box {
+        margin-top: 14px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fbfdfc;
+      }
+
+      .source-box p {
+        margin: 8px 0 0;
+        line-height: 1.75;
+        font-size: 17px;
+      }
+
+      .audio-row,
+      .tool-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .recording-card {
+        margin-top: 14px;
+        padding: 16px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff, #f8fbf9);
+        border: 1px solid var(--line);
+      }
+
+      .timer {
+        font-size: 44px;
+        font-weight: 950;
+        text-align: center;
+      }
+
+      .waveform {
+        height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+
+      .waveform span {
+        width: 7px;
+        height: 36px;
+        border-radius: 999px;
+        background: var(--green);
+        animation: wave 1.2s ease-in-out infinite;
+      }
+
+      .waveform span:nth-child(2n) {
+        height: 66px;
+        background: var(--blue);
+        animation-delay: 0.15s;
+      }
+
+      .waveform span:nth-child(3n) {
+        height: 76px;
+        background: var(--orange);
+        animation-delay: 0.3s;
+      }
+
+      @keyframes wave {
+        0%,
+        100% {
+          transform: scaleY(0.5);
+        }
+
+        50% {
+          transform: scaleY(1);
+        }
+      }
+
+      .transcript-area {
+        width: 100%;
+        min-height: 132px;
+        margin-top: 12px;
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        resize: vertical;
+        line-height: 1.65;
+        outline-color: var(--blue);
+      }
+
+      .coach-panel {
+        display: grid;
+        gap: 12px;
+      }
+
+      .coach-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .coach-header h2 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .ai-chat {
+        min-height: 350px;
+        max-height: 490px;
+        overflow: auto;
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f9fbfa;
+      }
+
+      .ai-message {
+        max-width: 92%;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .ai-message.user {
+        justify-self: end;
+        border-color: #b9e2c6;
+        background: #ecf9f0;
+      }
+
+      .ai-message.assistant {
+        justify-self: start;
+        border-color: #cfe0ff;
+        background: #f1f6ff;
+      }
+
+      .ai-message span {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .ai-message p {
+        margin: 0;
+        white-space: pre-wrap;
+        line-height: 1.65;
+      }
+
+      .coach-input {
+        display: grid;
+        gap: 8px;
+      }
+
+      .coach-input select,
+      .coach-input textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        outline-color: var(--blue);
+      }
+
+      .coach-input textarea {
+        min-height: 96px;
+        resize: vertical;
+        line-height: 1.6;
+      }
+
+      .ai-status {
+        min-height: 22px;
+        color: var(--orange);
+        font-size: 13px;
+        font-weight: 850;
+      }
+
+      .feedback-panel {
+        grid-column: 1 / -1;
+      }
+
+      .feedback-grid {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr) 280px;
+        gap: 12px;
+      }
+
+      .score-card {
+        display: grid;
+        place-items: center;
+        min-height: 170px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfdfc;
+      }
+
+      .score {
+        width: 128px;
+        height: 128px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: conic-gradient(var(--green) 85%, #e4ebe7 0);
+      }
+
+      .score strong {
+        font-size: 42px;
+      }
+
+      .issue-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .issue {
+        padding: 12px;
+        border-left: 4px solid var(--orange);
+        border-radius: 10px;
+        background: var(--orange-soft);
+      }
+
+      .issue strong {
+        display: block;
+      }
+
+      .issue p {
+        margin: 5px 0 0;
+        color: #674a23;
+        line-height: 1.55;
+      }
+
+      .growth-card {
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfdfc;
+      }
+
+      .support-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.85fr) minmax(320px, 1.15fr);
+        gap: 14px;
+      }
+
+      .upload-card,
+      .task-builder,
+      .ability-card,
+      .history-card {
+        display: block;
+        min-height: 180px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfdfc;
+      }
+
+      .upload-card {
+        cursor: pointer;
+        border-style: dashed;
+        background: linear-gradient(180deg, #fbfdfc, #f1f8f4);
+      }
+
+      .upload-card input {
+        display: none;
+      }
+
+      .upload-card strong,
+      .upload-card span {
+        display: block;
+      }
+
+      .upload-card strong {
+        margin-bottom: 8px;
+        font-size: 20px;
+      }
+
+      .upload-card span,
+      .task-builder p {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .task-builder h3,
+      .ability-card h3,
+      .history-card h3,
+      .growth-card h3 {
+        margin: 0 0 12px;
+      }
+
+      .task-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.85fr) minmax(420px, 1.15fr);
+        gap: 14px;
+      }
+
+      .ability-row {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) 40px;
+        gap: 10px;
+        align-items: center;
+        margin: 12px 0;
+      }
+
+      .ability-row span {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .ability-row div {
+        height: 10px;
+        border-radius: 999px;
+        background: #e4ebe7;
+        overflow: hidden;
+      }
+
+      .ability-row i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--blue), var(--green-2));
+      }
+
+      .ability-row strong {
+        text-align: right;
+      }
+
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+
+      .history-table th {
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      .progress {
+        height: 10px;
+        margin-top: 12px;
+        border-radius: 999px;
+        background: #e4ebe7;
+        overflow: hidden;
+      }
+
+      .progress span {
+        display: block;
+        width: 72%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--green), var(--green-2));
+      }
+
+      .legacy-links {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .legacy-links a {
+        color: var(--muted);
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 10px;
+        background: #fff;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      @media (max-width: 1180px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+        }
+
+        .hero-grid,
+        .workspace,
+        .summary-panel,
+        .feedback-grid,
+        .support-grid,
+        .profile-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        main {
+          padding: 16px;
+        }
+
+        .topbar,
+        .top-actions {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .quick-metrics,
+        .segmented {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">I</div>
+          <div>
+            <strong>Interpretree</strong>
+            <span>口译成长树</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <a class="active" href="#dashboard"><span>⌂</span>首页</a>
+          <a href="#practice"><span>▣</span>训练工作台</a>
+          <a href="#coach"><span>◌</span>AI 对话</a>
+          <a href="#feedback"><span>◇</span>逐词反馈</a>
+          <a href="#materials"><span>＋</span>上传材料</a>
+          <a href="#profile"><span>◷</span>能力画像</a>
+        </nav>
+
+        <div class="sidebar-note">
+          <span>今日训练重点</span>
+          <p>中英转换：保留时间范围、数字信息和因果关系。完成 2 轮重录后成长树加速成长。</p>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar" id="dashboard">
+          <div>
+            <span class="eyebrow">AI interpreting practice agent</span>
+            <h1>源语重述与中英文转换训练工作台</h1>
+          </div>
+          <div class="top-actions">
+            <span class="status-pill live">Minimax server API</span>
+            <span class="status-pill">连续训练 7 天</span>
+            <a class="primary-button" href="#practice">开始练习</a>
+          </div>
+        </header>
+
+        <section class="hero-grid">
+          <div class="panel summary-panel">
+            <div>
+              <span class="mode-pill">中中 / 中英 / 英英 / 中译英 / 英译中</span>
+              <h2>每次录音都有反馈，每次修改都能看见进步。</h2>
+              <p>
+                这个微型口译智能体把录音、播放、源语重述、实时转换、逐词反馈和 AI 陪练放进同一个学习闭环。学生可以先练，再看错误，再重录，首页小树会根据进步持续成长。
+              </p>
+              <div class="quick-metrics">
+                <div class="metric"><span>最近得分</span><strong>85</strong></div>
+                <div class="metric"><span>本周练习</span><strong>4 次</strong></div>
+                <div class="metric"><span>成长值</span><strong>72%</strong></div>
+              </div>
+            </div>
+            <div class="tree-card" aria-label="成长树">
+              <div class="tree">
+                <div class="leaf one"></div>
+                <div class="leaf two"></div>
+                <div class="leaf three"></div>
+                <div class="trunk"></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel recommend-panel">
+            <span class="eyebrow">Today's AI recommendation</span>
+            <h2>数字与限定词保留专项</h2>
+            <p>你最近的中英转换里，“未来三年”“尤其是”“实时反馈”等限定信息容易弱化。建议先完成一轮中英重述，再做一次重录。</p>
+            <button class="secondary-button" id="aiPromptButton">生成一题专项练习</button>
+          </aside>
+        </section>
+
+        <section class="workspace">
+          <div class="panel practice-panel" id="practice">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Practice workspace</span>
+                <h2>训练工作台</h2>
+              </div>
+              <span class="mode-pill">中英转换 #042</span>
+            </div>
+
+            <div class="segmented" role="group" aria-label="训练模式">
+              <button class="segment" data-mode-button="zh-zh">中中</button>
+              <button class="segment active" data-mode-button="zh-en">中英</button>
+              <button class="segment" data-mode-button="en-en">英英</button>
+              <button class="segment" data-mode-button="live-zh-en">中译英</button>
+              <button class="segment" data-mode-button="en-zh">英译中</button>
+            </div>
+
+            <div class="source-box">
+              <span class="eyebrow">Source material</span>
+              <p id="sourceText">未来三年，人工智能将在教育领域发挥更重要的作用，尤其是在个性化学习和实时反馈方面。</p>
+            </div>
+
+            <div class="audio-row">
+              <button class="soft-button">播放原文</button>
+              <button class="soft-button">1.0x</button>
+              <button class="soft-button">循环单句</button>
+              <button class="soft-button">上传材料</button>
+            </div>
+
+            <div class="recording-card">
+              <div class="timer" id="recordTimer">00:00</div>
+              <div class="waveform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+              </div>
+              <div class="tool-row">
+                <button class="danger-button" id="recordButton">开始录音</button>
+                <button class="soft-button" id="aiListenButton">录音转写</button>
+                <button class="primary-button" id="sendTranscriptButton">提交给 AI 反馈</button>
+              </div>
+              <textarea class="transcript-area" id="aiChatInput" placeholder="在这里输入或粘贴你的口译/重述答案。也可以点击录音转写后再提交。">In the next years, AI will be more important in education, especially for personalized learning and feedback.</textarea>
+            </div>
+          </div>
+
+          <aside class="panel coach-panel" id="coach">
+            <div class="coach-header">
+              <div>
+                <span class="eyebrow">Live coach</span>
+                <h2>AI 口译陪练</h2>
+              </div>
+              <span class="status-pill" id="providerStatus">API ready</span>
+            </div>
+
+            <div class="coach-input">
+              <select id="aiChatMode" aria-label="训练模式">
+                <option value="zh-en">中英重述 / 中译英</option>
+                <option value="en-zh">英译中</option>
+                <option value="zh-zh">中中源语重述</option>
+                <option value="en-en">英英源语重述</option>
+              </select>
+              <div class="tool-row">
+                <button class="primary-button" id="aiSendButton">发送给 AI</button>
+                <button class="secondary-button" id="aiSpeakButton">朗读反馈</button>
+              </div>
+              <div class="ai-status" id="aiStatusLine">准备就绪。优先连接 Minimax；若 key 不可用，会显示本地演示反馈。</div>
+            </div>
+
+            <div class="ai-chat" id="aiChatLog">
+              <div class="ai-message assistant">
+                <span>AI 教练</span>
+                <p>你好，我会根据你的训练模式，指出遗漏、误译和不自然表达。先提交一段口译答案，或点击“生成一题专项练习”。</p>
+              </div>
+            </div>
+          </aside>
+
+          <section class="panel feedback-panel" id="feedback">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Word-level feedback</span>
+                <h2>逐词反馈与正向迭代</h2>
+              </div>
+              <button class="soft-button">再练一遍</button>
+            </div>
+
+            <div class="feedback-grid">
+              <div class="score-card">
+                <div class="score"><strong>85</strong></div>
+              </div>
+              <div class="issue-list">
+                <div class="issue">
+                  <strong>遗漏：three years</strong>
+                  <p>“未来三年”被弱化为 the next years，建议保留明确时间范围：over the next three years。</p>
+                </div>
+                <div class="issue">
+                  <strong>搭配：play a more important role</strong>
+                  <p>“be more important” 意义能懂，但口译表达更自然的版本是 play a more important role。</p>
+                </div>
+                <div class="issue">
+                  <strong>术语：real-time feedback</strong>
+                  <p>“实时反馈”建议固定为 real-time feedback，便于后续同主题材料保持术语一致。</p>
+                </div>
+              </div>
+              <div class="growth-card" id="growth-feedback">
+                <span class="eyebrow">Growth feedback</span>
+                <h3>小树成长 +12</h3>
+                <p>第二轮若补上时间范围和术语，信息完整度预计可提升到 90 分以上。</p>
+                <div class="progress"><span></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel feedback-panel" id="materials">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Upload & material builder</span>
+                <h2>上传材料与自动成题</h2>
+              </div>
+              <span class="mode-pill">音频 / 视频 / 文档</span>
+            </div>
+
+            <div class="support-grid">
+              <label class="upload-card">
+                <input id="materialUpload" type="file" accept=".mp3,.wav,.m4a,.mp4,.mov,.txt,.pdf,.doc,.docx" />
+                <strong>上传课堂材料</strong>
+                <span id="uploadStatus">支持音频、视频、文档。上传后可模拟切分为源语重述或中英文转换任务。</span>
+              </label>
+
+              <div class="task-builder">
+                <h3>AI 生成训练路径</h3>
+                <div class="task-list">
+                  <button class="soft-button" data-quick-task="numbers">数字与限定词专项</button>
+                  <button class="soft-button" data-quick-task="paraphrase">源语重述专项</button>
+                  <button class="soft-button" data-quick-task="dialogue">AI 对话陪练</button>
+                </div>
+                <p id="taskBuilderNote">选择一个专项后，系统会把题目送到训练工作台，并同步给 AI 教练生成反馈。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel feedback-panel" id="profile">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Ability portrait</span>
+                <h2>能力画像与历史记录</h2>
+              </div>
+              <button class="secondary-button" id="exportReportButton">生成反思报告摘要</button>
+            </div>
+
+            <div class="profile-grid">
+              <div class="ability-card">
+                <h3>能力维度</h3>
+                <div class="ability-row"><span>信息完整度</span><div><i style="width: 82%"></i></div><strong>82</strong></div>
+                <div class="ability-row"><span>语义准确度</span><div><i style="width: 86%"></i></div><strong>86</strong></div>
+                <div class="ability-row"><span>表达自然度</span><div><i style="width: 80%"></i></div><strong>80</strong></div>
+                <div class="ability-row"><span>口语流畅度</span><div><i style="width: 78%"></i></div><strong>78</strong></div>
+                <div class="ability-row"><span>术语稳定性</span><div><i style="width: 74%"></i></div><strong>74</strong></div>
+              </div>
+
+              <div class="history-card">
+                <h3>最近训练记录</h3>
+                <table class="history-table">
+                  <thead>
+                    <tr><th>模式</th><th>材料</th><th>得分</th><th>主要问题</th></tr>
+                  </thead>
+                  <tbody id="historyBody">
+                    <tr><td>中英</td><td>教育科技</td><td>85</td><td>时间范围弱化</td></tr>
+                    <tr><td>英中</td><td>AI tools</td><td>82</td><td>抽象名词处理</td></tr>
+                    <tr><td>中中</td><td>工具批判性使用</td><td>88</td><td>逻辑压缩</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <div class="legacy-links">
+          <a href="pages/dashboard.html" target="_blank" rel="noreferrer">Stitch 原首页</a>
+          <a href="pages/training.html" target="_blank" rel="noreferrer">Stitch 原训练页</a>
+          <a href="pages/analysis.html" target="_blank" rel="noreferrer">Stitch 原反馈页</a>
+          <a href="pages/ai-practice.html" target="_blank" rel="noreferrer">Stitch 原 AI 页</a>
+        </div>
+      </main>
+    </div>
+
+    <script src="./ai-lab.js"></script>
+  </body>
+</html>
